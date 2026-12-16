@@ -61,16 +61,6 @@ public sealed class EventSubscriptionInvocation<THandler> : InvocationRecord
             base.MarkVerified();
     }
 
-    /// <summary>Materializes an entry-ordered snapshot without changing coverage.</summary>
-    /// <param name="history">The event action history.</param>
-    /// <param name="member">The event name.</param>
-    /// <param name="isSubscription">Whether these interactions added handlers.</param>
-    public static IReadOnlyList<EventSubscriptionInvocation<THandler>> Snapshot(
-        InvocationBuffer<THandler>? history,
-        string member,
-        bool isSubscription
-    ) => Snapshot(history, member, isSubscription, true);
-
     /// <summary>Materializes interactions, optionally leaving ordering to an enclosing aggregate.</summary>
     /// <param name="history">The event action history.</param>
     /// <param name="member">The event name.</param>

@@ -65,6 +65,7 @@ public class VerificationFailedException : Exception
     /// <param name="performedInvocations">Recorded invocations of this member.</param>
     /// <param name="because">An optional reason for the expectation.</param>
     /// <param name="otherInteractions">Other recorded interactions when this member has no history.</param>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
     public VerificationFailedException(
         string member,
         string expected,
