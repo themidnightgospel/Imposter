@@ -102,6 +102,7 @@ nav:
       - Cheat Sheet: cheat-sheet.md
       - Key API Reference: key-api-reference.md
       - Diagnostics: diagnostics.md
+      - Limitations: limitations.md
 
 plugins:
   - search
@@ -121,4 +122,10 @@ plugins:
           - arguments-matching.md: Brief description of how argument matching works
           - interface-setup.md: Configure inherited interface members without numbered member names
           - verification.md: Brief description of how verification works
+          - verification-completeness.md: Check for unverified calls and unused setups
+          - ordered-verification.md: Check the order of calls across members and imposters
+          - invocation-history.md: Read recorded calls, their arguments and results
+          - failure-messages.md: Describe matchers, give reasons and read failure messages
+          - clear-and-reset.md: Clear recorded calls or reset an imposter between test phases
+          - key-api-reference.md: Compact list of the core types and fluent members
           - limitations.md: Brief description of limitations with Imposter

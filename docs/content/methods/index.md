@@ -114,8 +114,8 @@ Use `OutArg<T>.Any()` to match `out` parameters; `Arg<T>` for `ref`, `in` and `r
 
 Returns and callbacks can specify `out/ref/in` in the delegate signature:
 !!! example
-    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/Docs/Methods/Callbacks/CallbacksTests.cs#L56"}
-    imposter.GenericAllRefKind<int, string, double, bool, int>(
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/Docs/Methods/Callbacks/CallbacksTests.cs#L62"}
+    imposter.GenericAllRefKind(
             OutArg<int>.Any(),
             Arg<string>.Any(),
             Arg<double>.Any(),
@@ -152,7 +152,7 @@ Use `Called(Count.*)` on the method to assert invocation counts:
     imposter.Increment(Arg<int>.Any()).Called(Count.AtLeast(2));
     imposter.Increment(2).Called(Count.Once());
     ```
-See more examples on [GitHub](https://github.com/themidnightgospel/Imposter/tree/main/tests/Imposter.Tests/Features/MethodImpersonation).
+See more examples on [GitHub](https://github.com/themidnightgospel/Imposter/tree/master/tests/Imposter.Tests/Features/MethodImpersonation).
 `Count` options:
 - `Exactly(n)`, `AtLeast(n)`, `AtMost(n)`, `Once()`, `Never()`, `Any`
 

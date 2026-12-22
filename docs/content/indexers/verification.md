@@ -19,6 +19,23 @@
     imposter[Arg<int>.Any()].Getter().Called(Count.Once());
     ```
 
+## Recorded accesses
+
+`Invocations` returns the matching reads or writes with their keys and values, and both accessors can be steps of an [ordered verification](../ordered-verification.md):
+
+!!! example
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/InvocationHistory/MemberInvocationHistoryTests.cs#L49"}
+    var imposter = new IMyServiceImposter();
+    var service = imposter.Instance();
+    service[1] = 10;
+    var value = service[1];
+
+    var writes = imposter[Arg<int>.Any()].Setter().Invocations; // writes[0].Key, writes[0].Value
+    var reads = imposter[Arg<int>.Any()].Getter().Invocations;  // reads[0].Key, reads[0].Result
+
+    Imposters.InOrder().Then(imposter[1].Setter()).Then(imposter[1].Getter()).Verify();
+    ```
+
 ## Failures
 
 When verification fails, `VerificationFailedException` is thrown with the message:

@@ -3,7 +3,7 @@
 Use `Imposters.InOrder()` to check the relative entry order of selected calls across one or more imposters. Add at least one step with `Then(...)` before calling `Verify()`; an empty order throws `InvalidOperationException`.
 
 !!! note "Minimum C# version"
-    These verification helpers require C# 8 or later. C# 14 also supports the `Target.Imposter()` factory syntax; use the generated imposter constructor on earlier versions.
+    These verification helpers require C# 9 or later. C# 14 also supports the `Target.Imposter()` factory syntax; use the generated imposter constructor on earlier versions.
 
 !!! example "Order calls across imposters"
     === "C# 14"
@@ -17,7 +17,7 @@ Use `Imposters.InOrder()` to check the relative entry order of selected calls ac
         Imposters.VerifyNoOtherCalls(repository, audit);
         ```
 
-    === "C# 8-13"
+    === "C# 9-13"
 
         ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/OrderedVerification/OrderedVerificationTests.cs#L24"}
         var repository = new IOrderedExampleImposter();
@@ -29,6 +29,9 @@ Use `Imposters.InOrder()` to check the relative entry order of selected calls ac
         ```
 
 Each step selects the earliest matching entry after the previous selected entry. Repeated steps require distinct entries. Unrelated calls between steps are allowed. Entry sequence stamps place a caller before a nested callback or base-implementation call, even when the nested call finishes first.
+
+!!! warning "`Imposters` in a project with `putInTheSameNamespace: false`"
+    A target registered with `putInTheSameNamespace: false` gets its imposter in a namespace that starts with `Imposters`, which hides the `Imposters` class. The compiler then reports CS0234 for `Imposters.InOrder()`. Write `Imposter.Abstractions.Imposters.InOrder()` instead.
 
 ## Event action handles
 

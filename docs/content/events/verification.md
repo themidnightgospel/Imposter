@@ -36,6 +36,22 @@ When verification fails, `VerificationFailedException` names the event action an
 
 All four count checks have an optional reason overload: `Subscribed(handlerMatcher, count, string? because)`, `Unsubscribed(handlerMatcher, count, string? because)`, `HandlerInvoked(handlerMatcher, count, string? because)`, and `Raised(senderMatcher, argsMatcher, count, string? because)` (with matcher parameters matching the delegate signature). A nonempty reason appends a `Because:` line on failure. Null and empty reasons are omitted; passing checks have the same behavior. See [Failure messages](../failure-messages.md).
 
+## Recorded subscriptions
+
+`Subscriptions` and `Unsubscriptions` return the recorded actions with their handlers:
+
+!!! example
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/InvocationHistory/MemberInvocationHistoryTests.cs#L76"}
+    var imposter = new IMyServiceImposter();
+    var service = imposter.Instance();
+    EventHandler h = (s, e) => { };
+    service.SomethingHappened += h;
+    service.SomethingHappened -= h;
+
+    var added = imposter.SomethingHappened.Subscriptions[0].Handler;     // h
+    var removed = imposter.SomethingHappened.Unsubscriptions[0].Handler; // h
+    ```
+
 ## Subscription order
 
 The `Subscribed(handlerMatcher)` and `Unsubscribed(handlerMatcher)` overloads without a count create ordered-verification handles. They do not perform an assertion or configure behavior when created.

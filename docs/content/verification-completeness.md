@@ -3,7 +3,7 @@
 Use `VerifyNoOtherCalls()` after your member assertions to check that every recorded interaction was covered by a successful verification. `VerifyNoInteractions()` checks that no interactions occurred, including interactions you already verified. `VerifyAllSetupsUsed()` checks that configured setups executed.
 
 !!! note "Minimum C# version"
-    These verification helpers require C# 8 or later. C# 14 also supports the `Target.Imposter()` factory syntax; use the generated imposter constructor on earlier versions.
+    These verification helpers require C# 9 or later. C# 14 also supports the `Target.Imposter()` factory syntax; use the generated imposter constructor on earlier versions.
 
 !!! example "Verify used and optional setups"
     === "C# 14"
@@ -18,7 +18,7 @@ Use `VerifyNoOtherCalls()` after your member assertions to check that every reco
         imposter.VerifyAllSetupsUsed();
         ```
 
-    === "C# 8-13"
+    === "C# 9-13"
 
         ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/VerificationCompleteness/VerificationCompletenessTests.cs#L24"}
         var imposter = new IRepositoryExampleImposter();
@@ -45,11 +45,14 @@ The same checks can aggregate several imposters and report all their failures:
     Imposters.VerifyAllSetupsUsed(repository, audit);
     ```
 
+!!! warning "`Imposters` in a project with `putInTheSameNamespace: false`"
+    A target registered with `putInTheSameNamespace: false` gets its imposter in a namespace that starts with `Imposters`, which hides the `Imposters` class. The compiler then reports CS0234 for `Imposters.VerifyNoOtherCalls(...)`. Write `Imposter.Abstractions.Imposters.VerifyNoOtherCalls(...)` instead.
+
 All generated imposters implement `IImposter`. If a target member has the same name as one of these helpers, use `((IImposter)imposter).VerifyNoOtherCalls()` or the `Imposters` helper to disambiguate it.
 
 ## Coverage
 
-A passing `Called(count)` covers the matching calls in the history snapshot captured by that check. A failing check covers nothing. `Called(Count.Never())` can pass without covering any calls. Reading `Invocations` or calling `CallCount()` does not cover calls. Calls arriving after a snapshot are left uncovered.
+A passing `Called(count)` covers the matching calls in the history snapshot captured by that check. A failing check covers nothing. `Called(Count.Never())` can pass without covering any calls. `Called(Count.Any)` always passes and covers every matching call, so use it for calls whose number doesn't matter. Reading `Invocations` or calling `CallCount()` does not cover calls. Calls arriving after a snapshot are left uncovered.
 
 The successful path counts and marks matches in two passes over the same captured history. Matchers must be deterministic: the same recorded input must return the same result when evaluated again. Successful verification may evaluate your matcher twice per record.
 

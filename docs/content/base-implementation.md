@@ -119,21 +119,16 @@ This is useful when you want imposters to preserve class invariants or initializ
 Class targets with virtual indexers also support `UseBaseImplementation()` on getter and setter builders.
 
 !!! example
-    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/IndexerImpersonation/GetterTests.cs#L18"}
-    var imposter = new IIndexerSetupSutImposter();
-    imposter[Arg<int>.Any(), Arg<string>.Any(), Arg<object>.Any()].Getter().UseBaseImplementation();
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/ClassImpersonation/MultiParameterIndexerClassImposterTests.cs#L38"}
+    // protected virtual int this[int row, string column] { get; set; }
+    var imposter = new ClassWithMultiParameterIndexerImposter();
 
-    var service = imposter.Instance();
-    var result = service[1, "key", new object()]; // uses base implementation
-    ```
+    imposter[Arg<int>.Is(1), Arg<string>.Is("call")].Getter().UseBaseImplementation();
+    imposter[Arg<int>.Is(1), Arg<string>.Is("call")].Setter().UseBaseImplementation();
 
-!!! example
-    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/IndexerImpersonation/SetterTests.cs#L17"}
-    var imposter = new IIndexerSetupSutImposter();
-    imposter[Arg<int>.Any(), Arg<string>.Any(), Arg<object>.Any()].Setter().UseBaseImplementation();
-
-    var service = imposter.Instance();
-    service[1, "key", new object()] = 42; // uses base implementation
+    var instance = imposter.Instance();
+    instance.WriteValue(1, "call", 321); // sets the base indexer
+    instance.ReadValue(1, "call");       // 321, from the base indexer
     ```
 
 Use this when a virtual indexer encapsulates non-trivial logic (e.g., backing collections or validation) and you want imposters to reuse it rather than reimplement it in tests.

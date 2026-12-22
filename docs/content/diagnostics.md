@@ -64,7 +64,7 @@ An imposter is named after its target, `IServiceImposter` for `IService`, and by
     [assembly: GenerateImposter(typeof(Sample.B.IService), putInTheSameNamespace: false)]
     ```
 
-Register one of them, or both, with `putInTheSameNamespace: false`. Its imposter then goes into a namespace of its own, such as `Imposters.Sample.B.IService`.
+Register one of them, or both, with `putInTheSameNamespace: false`. Its imposter then goes into a namespace of its own, such as `Imposters.Sample.B.IService`. That namespace hides the `Imposters` class, so call its helpers by their full name, as in `Imposter.Abstractions.Imposters.InOrder()`.
 
 ## IMP008: Abstract members the project cannot override { #imp008 }
 

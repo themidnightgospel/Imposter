@@ -77,13 +77,13 @@ Not limited to interfaces — Imposter can impersonate non-sealed classes and th
 
 Generics are fully supported. see more [here](https://themidnightgospel.github.io/Imposter/latest/generics/)
 
-## 🧩 Mock any member
+## 🧩 Impersonate any member
 
 Imposter supports not only methods, but also properties, events and indexers.
 
 ## 🔀 Implicit and Explicit Modes
 
-Choose how unmocked members behave. **Implicit** mode returns defaults silently — great for prototyping. **Explicit** mode throws on any call without a setup — ideal for unit tests that must be precise. See more [here](https://themidnightgospel.github.io/Imposter/latest/implicit-vs-explicit/)
+Choose how members without a setup behave. **Implicit** mode returns defaults silently — great for prototyping. **Explicit** mode throws on any call without a setup — ideal for unit tests that must be precise. See more [here](https://themidnightgospel.github.io/Imposter/latest/implicit-vs-explicit/)
 
 ## 🧵 Thread-safe by design
 
@@ -110,6 +110,7 @@ The [Benchmarks workflow](https://github.com/themidnightgospel/Imposter/actions/
 - [Property Impersonation](https://themidnightgospel.github.io/Imposter/latest/properties/)
 - [Indexer Impersonation](https://themidnightgospel.github.io/Imposter/latest/indexers/)
 - [Event Impersonation](https://themidnightgospel.github.io/Imposter/latest/events/)
+- [Verification](https://themidnightgospel.github.io/Imposter/latest/verification/)
 - [Class Impersonation](https://themidnightgospel.github.io/Imposter/latest/base-implementation/)
 - [Generics](https://themidnightgospel.github.io/Imposter/latest/generics/)
 - [Implicit & Explicit Modes](https://themidnightgospel.github.io/Imposter/latest/implicit-vs-explicit/)

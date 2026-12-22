@@ -23,7 +23,7 @@ Use `ClearInvocations()` between test phases when the configured behavior should
         imposter.Instance().ShouldBeSameAs(instance);
         ```
 
-    === "C# 8-13"
+    === "C# 9-13"
 
         ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/ClearAndReset/ClearAndResetTests.cs#L31"}
         var imposter = new ILifecycleExampleImposter();

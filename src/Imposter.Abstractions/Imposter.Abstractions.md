@@ -12,8 +12,8 @@ Public API for consumers and the generator. Lives in `src/Imposter.Abstractions`
 ## Key Types
 
 - `GenerateImposterAttribute` (`src/Imposter.Abstractions/GenerateImposterAttribute.cs`)
-  - Usage: place on interface declaration, class, or assembly.
-  - Example: `[GenerateImposter(typeof(IMyService))]`.
+  - Usage: place on the assembly, once per target.
+  - Example: `[assembly: GenerateImposter(typeof(IMyService))]`.
   - Property: `PutInTheSameNamespace` (default true) controls generated namespace.
 
 - `Arg` / `AnyArgMarker` (`src/Imposter.Abstractions/Arg.cs`)
@@ -25,7 +25,6 @@ Public API for consumers and the generator. Lives in `src/Imposter.Abstractions`
     - `Arg<T>.Is(predicate)` / `Arg<T>.Is(value)`
     - `Arg<T>.Any()`
     - `Arg<T>.IsDefault()`
-    - `Arg<string>.MatchesRegex(string)`
     - `implicit operator Arg<T>(AnyArgMarker)` — enables `Arg.Any` shorthand
 
 - `OutArg<T>` (`src/Imposter.Abstractions/Arg.cs`)
@@ -72,7 +71,7 @@ Public API for consumers and the generator. Lives in `src/Imposter.Abstractions`
 ## Local Build & Tests
 
 - Build: `dotnet build src/Imposter.Abstractions/Imposter.Abstractions.csproj`
-- Tests: see `Imposter_codex/modules/Tests.md` (contains tests referencing abstractions).
+- Tests: `dotnet test tests/Imposter.Abstractions.Tests/Imposter.Abstractions.Tests.csproj`
 
 
 ## Lifecycle and setter state

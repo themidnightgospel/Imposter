@@ -62,22 +62,25 @@ Missing setups throw an exception so unintended calls are caught. A setup counts
 
 ## Properties
 
-In Implicit mode, property getters without setups return `default(T)` and setters do nothing. In Explicit mode, missing setups throw `MissingImposterException`. A setter counts as set up once it has a `Callback`, or `UseBaseImplementation` on a class; `Setter(...)` alone, or with only `Called`, doesn't allow sets. Indexer setters follow the same rule.
+In Implicit mode, a property without setups works like an auto-property: it reads as `default(T)` until it's set, and then as the last value set. If a class target has a base getter for it, it reads as that getter's value until it's set. Once the getter has `Returns`, `Throws` or `UseBaseImplementation`, reads no longer return the value set. A property of a custom `ref struct` type doesn't keep its value (see [Ref struct properties](properties/index.md#ref-struct-properties)).
+
+In Explicit mode, missing setups throw `MissingImposterException`. A setter counts as set up once it has a `Callback`, or `UseBaseImplementation` on a class; `Setter(...)` alone, or with only `Called`, doesn't allow sets. Indexer setters follow the same rule.
 
 !!! example
-    ```csharp
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/ImplicitVsExplicit/AccessorModesTests.cs#L15"}
     var imposter = new IPropertySetupSutImposter(ImposterMode.Implicit);
     var sut = imposter.Instance();
 
-    // No getter setup => default(int) == 0
+    // No setup and nothing set yet => default(int) == 0
     int n = sut.Age; // 0
 
-    // No setter setup => call is ignored
+    // No setter setup => the property keeps the value
     sut.Age = 10;
+    n = sut.Age; // 10
     ```
 
 !!! example
-    ```csharp
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/ImplicitVsExplicit/AccessorModesTests.cs#L30"}
     var imposter = new IPropertySetupSutImposter(ImposterMode.Explicit);
     var sut = imposter.Instance();
 
@@ -90,29 +93,30 @@ In Implicit mode, property getters without setups return `default(T)` and setter
 
 ## Indexers
 
-Indexers follow the same rules: Implicit mode returns defaults / does nothing; Explicit mode throws when no setup matches. A getter counts as set up once it has `Returns`, `Throws` or `UseBaseImplementation`; a `Callback` alone doesn't allow reads in Explicit mode.
+Indexers follow the same rules for each key: in Implicit mode, a key without setups reads as `default(T)`, or as the base getter's value if a class target has one, until it's set. Unlike a property setter, an indexer setter with a matching `Callback` runs the callback without keeping the value. Explicit mode throws when no setup matches. A getter counts as set up once it has `Returns`, `Throws` or `UseBaseImplementation`; a `Callback` alone doesn't allow reads in Explicit mode.
 
 !!! example
-    ```csharp
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/ImplicitVsExplicit/AccessorModesTests.cs#L40"}
     var imposter = new IIndexerSetupSutImposter(ImposterMode.Implicit);
     var sut = imposter.Instance();
 
-    // No setup => default(int) == 0
-    int value = sut[1, "key"]; // 0
+    // No setup and nothing set yet => default(int) == 0
+    int value = sut[1]; // 0
 
-    // Setter without setup is ignored
-    sut[1, "key"] = 10;
+    // No setter setup => the indexer keeps the value for this key
+    sut[1] = 10;
+    value = sut[1]; // 10
     ```
 
 !!! example
-    ```csharp
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/ImplicitVsExplicit/AccessorModesTests.cs#L51"}
     var imposter = new IIndexerSetupSutImposter(ImposterMode.Explicit);
     var sut = imposter.Instance();
 
     // No getter setup -> MissingImposterException
-    // var value = sut[1, "missing"]; // throws
+    // var value = sut[1]; // throws
 
     // No setter setup -> MissingImposterException
-    // sut[1, "missing"] = 10; // throws
+    // sut[1] = 10; // throws
     ```
 
