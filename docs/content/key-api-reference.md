@@ -31,6 +31,7 @@ A compact list of the core types and fluent members you’ll use most. This is n
   - `static Arg<T> IsNotIn(IEnumerable<T> values, IEqualityComparer<T> comparer)`
   - `static Arg<T> IsDefault()`
   - `static Arg<T> Any()`
+  - `Arg<T> Describe(string description)` — a matcher that matches the same values and shows this text in failure messages
   - `static implicit operator Arg<T>(T value)`
   - `static implicit operator Arg<T>(AnyArgMarker _)` — enables `Arg.Any` shorthand
 
@@ -42,6 +43,7 @@ A compact list of the core types and fluent members you’ll use most. This is n
   - `static SpanArg<T> Is(params T[] expected)`
   - `static SpanArg<T> Is(T[] expected, IEqualityComparer<T> comparer)`
   - `static SpanArg<T> Is(Func<T[], bool> predicate)`
+  - `SpanArg<T> Describe(string description)`
   - `static implicit operator SpanArg<T>(AnyArgMarker _)` — enables `Arg.Any` shorthand
 
 - `ReadOnlySpanArg<T>` — matches the elements of a `ReadOnlySpan<T>` parameter, with the same members as `SpanArg<T>`
@@ -59,6 +61,11 @@ A compact list of the core types and fluent members you’ll use most. This is n
   - `static Count Once()`
   - `static readonly Count Any`
 
+- `VerificationFailedException` — `Expected` describes the expectation; `PerformedInvocations` lists what was found instead
+- `MissingImposterException` — `MethodName` is the method's signature, or the qualified name of a property or indexer accessor, such as `Sample.IUser.Age (getter)`; `ConfiguredSetups` lists its setups
+
+See [Failure messages](failure-messages.md).
+
 ## Imposter Mode
 
 - `ImposterMode`
@@ -73,8 +80,29 @@ A compact list of the core types and fluent members you’ll use most. This is n
 - `ImposterExtensions`
   - `Instance<TInstance>(this IHaveImposterInstance<TInstance> imposter)` — the usual call site: `imposter.Instance()`
 
+## Imposter-wide Verification and Lifecycle
+
+- `IImposter` — every generated imposter implements it, and `ImposterExtensions` offers its members on the imposter itself, as in `imposter.VerifyNoOtherCalls()`. When the target has a member of the same name, cast the imposter: `((IImposter)imposter).Reset()`.
+  - `IReadOnlyList<IImposterInvocation> Invocations()` — recorded interactions except property reads, in entry order
+  - `void VerifyNoOtherCalls()` — every interaction was covered by a passing check
+  - `void VerifyNoInteractions()` — nothing was recorded
+  - `void VerifyAllSetupsUsed()` — every setup that isn't `Lenient()` was used
+  - `void ClearInvocations()` — clears the recorded interactions and keeps the setups
+  - `void Reset()` — clears the setups and stored values too
+- `Imposters`
+  - `static InvocationOrder InOrder()` — starts an ordered verification
+  - `static void VerifyNoOtherCalls(params IImposter[] imposters)`, and the same for `VerifyNoInteractions` and `VerifyAllSetupsUsed`
+- `InvocationOrder`
+  - `InvocationOrder Then(IInvocationStep step)` — adds the next expected interaction
+  - `void Verify()`
+- `IInvocationStep` — what `Then(...)` takes: a method, property setter, indexer getter or indexer setter builder, or an event's `Subscribed(matcher)` or `Unsubscribed(matcher)`. Property getters aren't steps.
+- `IImposterInvocation` — one recorded interaction: `Member`, `Sequence` and `Exception`. The generated records add the captured values (see [Record types](invocation-history.md#record-types)).
+  - `EventSubscriptionInvocation<THandler>` adds `Handler` and `IsSubscription`
+
+See [Verification completeness](verification-completeness.md), [Ordered verification](ordered-verification.md), [Invocation history](invocation-history.md) and [Clear and reset](clear-and-reset.md).
+
 !!! note
-    `TypeCaster`, `SpanElementsComparer<T>`, `SetupCollection<T>`, `CallbackCollection<T>`, `EventHandlerCollection<T>`, `ReturnValueSequence<T>` and `AsyncCallbacks` are also public, but only because generated imposters call them. They are hidden from IntelliSense and may change with the generator in the same package.
+    `Imposter.Abstractions` has more public types, such as `TypeCaster` and `SetupCollection<T>`, but only because generated imposters use them. They are hidden from IntelliSense, so don't use them in tests.
 
 ## Method Setups (generated)
 
@@ -89,12 +117,15 @@ A compact list of the core types and fluent members you’ll use most. This is n
   - `Callback(Action action)` / `Callback(Action<...parameters...> action)`
   - `Then()` — chain next behavior (return/throw/etc.) for subsequent matching calls
   - `Called(Count count)` / `Called(Count count, string? because)` — verify invocation frequency with an optional reason
+  - `CallCount()` — the number of matching calls
+  - `Invocations` — the matching calls as typed records, in entry order
+  - `Lenient()` — after an outcome or callback, excludes the setup from `VerifyAllSetupsUsed()`
 - A method whose type parameter allows ref structs: the setup takes matchers for the other parameters only, as in `imposter.Measure<Gauge>(Arg<int>.Any())`, and applies to calls with the same type arguments only (see [Type parameters that allow ref structs](generics.md#type-parameters-that-allow-ref-structs))
 
 ## Property Setups (generated)
 
-- Getter: `imposter.Property.Getter()` → supports `Returns(...)`, `Throws(...)`, `Callback(...)`, `Then()`, `Called(Count)` / `Called(Count, string? because)`
-- Setter: `imposter.Property.Setter(Arg<T> valueMatcher)` → supports `Callback(...)`, `Called(Count)` / `Called(Count, string? because)`
+- Getter: `imposter.Property.Getter()` → supports `Returns(...)`, `Throws(...)`, `Callback(...)`, `Then()`, `Lenient()`, `Called(Count)` / `Called(Count, string? because)`. Reads are only counted, so there's no `Invocations`.
+- Setter: `imposter.Property.Setter(Arg<T> valueMatcher)` → supports `Callback(...)`, `Then()`, `Lenient()`, `Called(Count)` / `Called(Count, string? because)`, `Invocations`
 - A property of another `ref struct` type: the getter's `Returns` takes only a delegate, and `Setter()` takes no matcher (see [Ref struct properties](properties/index.md#ref-struct-properties))
 - Base implementation: `UseBaseImplementation()` (when applicable for classes)
 
@@ -104,8 +135,8 @@ A compact list of the core types and fluent members you’ll use most. This is n
 ## Indexer Setups (generated)
 
 - Indexer access: `imposter[Arg<T1>..., Arg<TN>...]`
-  - Getter: `.Getter()` → `Returns(...)`, `Throws(...)`, `Callback(...)`, `Then()`, `Called(Count)` / `Called(Count, string? because)`
-  - Setter: `.Setter()` / `.Setter(Arg<TValue> valueMatcher)` → `Callback(...)`, `Called(Count)` / `Called(Count, string? because)`
+  - Getter: `.Getter()` → `Returns(...)`, `Throws(...)`, `Callback(...)`, `Then()`, `Lenient()`, `Called(Count)` / `Called(Count, string? because)`, `Invocations`
+  - Setter: `.Setter()` → `Callback(...)`, `Then()`, `Lenient()`, `Called(Count)` / `Called(Count, string? because)`, `Invocations`. It matches the keys only, not the value.
   - Base implementation: `UseBaseImplementation()`
   - An indexer of another `ref struct` type: the getter's `Returns` takes only the delegate that gets the keys (see [Ref struct values](indexers/index.md#ref-struct-values))
   - A key of another `ref struct` type takes no `Arg<T>`; an indexer with no other keys, or whose other keys are another indexer's, is set up by a method such as `imposter.Indexer()` (see [Ref struct keys](indexers/index.md#ref-struct-keys))
@@ -118,5 +149,8 @@ A compact list of the core types and fluent members you’ll use most. This is n
   - `imposter.Event.Unsubscribed(Arg<Delegate>.Is(handler), Count count)` / `Unsubscribed(..., Count count, string? because)`
   - `imposter.Event.HandlerInvoked(Arg<Delegate>.Is(handler), Count count)` / `HandlerInvoked(..., Count count, string? because)`
   - `imposter.Event.Raised(senderMatcher, argsMatcher, Count count)` / `Raised(..., Count count, string? because)`
+- Order: `Subscribed(handlerMatcher)` and `Unsubscribed(handlerMatcher)`, without a count, return an `IInvocationStep` for `Imposters.InOrder()`
+- History: `Subscriptions` and `Unsubscriptions` return `EventSubscriptionInvocation<THandler>` records
+- `Lenient()` excludes the event's setups from `VerifyAllSetupsUsed()`
 
 See also: [Cheat Sheet](cheat-sheet.md) and [Limitations](limitations.md).

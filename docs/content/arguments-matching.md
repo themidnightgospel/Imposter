@@ -245,6 +245,20 @@ An imposter can't keep or match an argument of a custom `ref struct` type, so se
 
 Overloads that differ only in their ref struct parameters would get the same setup, so each after the first gets a numbered one (`Read_1`), as overloads that differ only in passing a parameter by reference do. A value of a method's type parameter that allows ref structs passes through the same way (see [Generics](generics.md#type-parameters-that-allow-ref-structs)). A ref struct whose type uses the method's own type parameters still reports [IMP009](diagnostics.md#imp009), unless one of them allows ref structs.
 
+## Describe a matcher
+
+A failure message shows a predicate as `<predicate>`. `Describe` replaces that with your own text and matches the same values:
+
+!!! example
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/Docs/ArgumentsMatching/ArgumentsMatchingTests.cs#L259"}
+    var positive = Arg<int>.Is(x => x > 0).Describe("a positive number");
+
+    imposter.Increment(positive).Called(Count.Once());
+    // Expected Increment(value: a positive number) exactly 1 time(s), performed 0 times.
+    ```
+
+See [Failure messages](failure-messages.md).
+
 ## Arg API reference
 
 - `Arg.Any` — untyped wildcard; implicitly converts to `Arg<T>.Any()` for each parameter type.
@@ -260,3 +274,4 @@ Overloads that differ only in their ref struct parameters would get the same set
 - `SpanArg<T>.Is(params T[] expected)` / `SpanArg<T>.Is(T[] expected, IEqualityComparer<T> comparer)`, and the same on `ReadOnlySpanArg<T>` — matches when the span holds the same elements in the same order (optionally using a custom comparer).
 - `SpanArg<T>.Is(Func<T[], bool> predicate)`, and the same on `ReadOnlySpanArg<T>` — matches when the predicate returns `true` for the span's elements.
 - `OutSpanArg<T>.Any()` / `OutReadOnlySpanArg<T>.Any()` — wildcard for an `out Span<T>` / `out ReadOnlySpan<T>` argument.
+- `Describe(string description)` on `Arg<T>`, `SpanArg<T>` and `ReadOnlySpanArg<T>` — returns a matcher that matches the same values and shows the description in failure messages.

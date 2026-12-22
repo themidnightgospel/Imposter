@@ -62,6 +62,12 @@ explicit-mode checks apply.
 - Async methods without setup return `default`, which for `Task` is `null`.
 - Sequenced async outcomes are consumed in order; when a sequence is exhausted, the last outcome is repeated (where applicable).
 
+## Verification and history
+
+- Property getters are only counted: they have no `Invocations` and can't be steps of an [ordered verification](ordered-verification.md). `Called` and [`VerifyNoOtherCalls()`](verification-completeness.md) include their reads.
+- Raising an event isn't an interaction: raises and handler calls aren't in `Invocations()`, completeness checks or ordered verification. Use `Raised` and `HandlerInvoked` to check them.
+- [`Reset()`](clear-and-reset.md) doesn't restore state that a base class changed itself, and must not run at the same time as calls to the instance.
+
 ## Generated code
 
 - Generated `.g.cs` files are implementation details and should not be edited directly; customize behavior via setups or by changing generator inputs.

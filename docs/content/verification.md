@@ -64,7 +64,10 @@ Counts always apply to *matching* invocations only (based on your `Arg<T>` / `Ou
 See also:
 
 - [Verification completeness](verification-completeness.md) — check uncovered interactions, unused setups and several imposters together.
-
+- [Ordered verification](ordered-verification.md) — check the order of calls, across imposters too.
+- [Invocation history](invocation-history.md) — read the recorded calls and their arguments.
+- [Failure messages](failure-messages.md) — describe matchers, give reasons and read the messages.
+- [Clear and reset](clear-and-reset.md) — reuse an imposter between test phases.
 - [Methods ▸ Verification](methods/verification.md) — method-focused examples.
 - [Key API Reference](key-api-reference.md#verification-counts) — quick signature list.
 

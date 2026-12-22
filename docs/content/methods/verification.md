@@ -64,6 +64,21 @@ For a method with a return value, retain the builder before configuring it: `var
 
 `CallCount()` uses the same matching rules as `Called(Count.*)`. It counts calls to the selected method, not property, indexer, or event interactions. Await asynchronous work before checking its recorded calls, as you would with `Called`.
 
+## Reading recorded calls
+
+`Invocations` returns the matching calls in the order they were made, with their arguments. Here `IHistoryExample` has a `string Hello(string name, int times)` method:
+
+!!! example
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/InvocationHistory/MemberInvocationHistoryTests.cs#L16"}
+    var imposter = new IHistoryExampleImposter();
+    imposter.Instance().Hello("Ann", 1);
+
+    var calls = imposter.Hello(Arg<string>.Any(), Arg<int>.Any()).Invocations;
+    var name = calls[0].Name; // "Ann"
+    ```
+
+See [Invocation history](../invocation-history.md). To check the order of calls, see [Ordered verification](../ordered-verification.md).
+
 ## Failures
 
 When verification fails, `VerificationFailedException` is thrown. The message includes both the expected/actual counts and, when available, a textual list of performed invocations:

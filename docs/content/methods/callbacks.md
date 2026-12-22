@@ -47,8 +47,8 @@ Capture input arguments in a callback:
 Callbacks can work with `out`, `ref`, and `in` parameters. Use `OutArg<T>.Any()` to match `out` parameters in the setup signature.
 
 !!! example
-    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/Docs/Methods/Callbacks/CallbacksTests.cs#L56"}
-    imposter.GenericAllRefKind<int, string, double, bool, int>(
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/Docs/Methods/Callbacks/CallbacksTests.cs#L62"}
+    imposter.GenericAllRefKind(
             OutArg<int>.Any(),
             Arg<string>.Any(),
             Arg<double>.Any(),

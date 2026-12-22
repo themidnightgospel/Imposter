@@ -1,6 +1,6 @@
 # Running the Docs Locally
 
-Follow these steps from the repository root (`C:\Users\bubac\source\repos\Imposter`).
+Follow these steps from the repository root.
 
 ## 1. (Optional) Create a Virtual Environment
 
@@ -27,7 +27,7 @@ This installs `mkdocs`, `mkdocs-material`, and `mike`.
 ## 3. Serve the Site
 
 ```powershell
-python -m mkdocs serve
+python -m mkdocs serve -f docs/mkdocs.yml
 ```
 
 MkDocs will build the site and watch for changes. Browse to the URL it prints
@@ -38,12 +38,12 @@ MkDocs will build the site and watch for changes. Browse to the URL it prints
 The repository includes a GitHub Actions workflow that publishes the site to the `gh-pages` branch using `mike`:
 
 - Workflow: `.github/workflows/docs.yml`
-- Triggers: on pushes to `master` or manual dispatch
+- Triggers: a published release (through `publish.yml`) or manual dispatch
 
-To publish via CI, push your changes to `master`. The workflow will:
+Pushing to `master` does not publish the docs. The workflow will:
 
 - Install MkDocs + Material + mike from `docs/requirements.txt`
-- Deploy as version `dev` and update the `latest` alias
+- Deploy as the release version, or the version entered for a manual run (`dev` by default), and update the `latest` alias
 - Push to the `gh-pages` branch on the repository
 
 ## 5. Publish Locally (optional)
@@ -55,8 +55,8 @@ python -m pip install --upgrade pip
 pip install -r docs/requirements.txt
 
 # From repo root
-mike deploy --push --remote origin --branch gh-pages dev latest
-mike set-default --push --remote origin --branch gh-pages latest
+mike deploy -F docs/mkdocs.yml --push --remote origin --branch gh-pages --update-aliases dev latest
+mike set-default -F docs/mkdocs.yml --push --remote origin --branch gh-pages latest
 ```
 
 This updates the GitHub Pages site immediately with the `dev` version and sets `latest` as the default.

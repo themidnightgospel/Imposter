@@ -251,5 +251,18 @@ namespace Imposter.Tests.Features.Docs.ArgumentsMatching
 
             service.Read(1, new Cursor(5)).ShouldBe(5);
         }
+
+        [Fact]
+        public void GivenDescribedMatcher_WhenVerificationFails_ShouldShowTheDescription()
+        {
+            var imposter = new IArgumentMatchingServiceImposter();
+            var positive = Arg<int>.Is(x => x > 0).Describe("a positive number");
+
+            var failure = Should.Throw<VerificationFailedException>(() =>
+                imposter.Increment(positive).Called(Count.Once())
+            );
+
+            failure.Expected.ShouldBe("Increment(value: a positive number)");
+        }
     }
 }

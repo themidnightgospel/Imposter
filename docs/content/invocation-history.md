@@ -18,7 +18,7 @@ Generated imposters expose completed interactions as read-only snapshots. A meth
         calls[0].Sequence.ShouldBeLessThan(calls[1].Sequence);
         ```
 
-    === "C# 8-13"
+    === "C# 9-13"
 
         ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/InvocationHistory/InvocationHistoryTests.cs#L23"}
         var imposter = new IHistoryExampleImposter();
@@ -76,7 +76,7 @@ Event add/remove history stores handler values and entry stamps in compact segme
 record objects are materialized only when requesting snapshots.
 Materialized records share verification coverage with their stored entries. Clearing history
 starts a new generation without changing previously returned snapshots or covering later calls.
-Property setter and event records may be newly materialized on each snapshot read; their object identity is not stable across reads. Compare captured values and sequence numbers instead. The first interaction allocates a history segment, so a fresh mock costs more than the warmed per-call average; the [cold allocation tests](https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/CallAllocations/ColdInvocationAllocationTests.cs) include that cost.
+Property setter and event records may be newly materialized on each snapshot read; their object identity is not stable across reads. Compare captured values and sequence numbers instead. The first interaction allocates a history segment, so a fresh imposter costs more than the warmed per-call average; the [cold allocation tests](https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Features/CallAllocations/ColdInvocationAllocationTests.cs) include that cost.
 Property getters use counters and do not appear in
 history or participate in ordering. Raising events from test code and invoking their handlers
 do not add history records.
@@ -101,6 +101,29 @@ history. Snapshot creation allocates its list on demand.
 
 !!! note "Entry order and completion"
     Sequence numbers describe call entry, while snapshots contain completed interactions. Awaiting a returned task is outside the recorded synchronous interaction.
+
+## Record types
+
+You can name a record type in a variable or a helper's parameter. Those of methods, property setters and indexers are nested in the generated imposter, and all events share one from `Imposter.Abstractions`:
+
+| Member | Record type | `Member` |
+| --- | --- | --- |
+| Method `Hello` | `IHistoryExampleImposter.HelloInvocation` | `Hello` |
+| Setter of property `Age` | `IPropertySetupSutImposter.AgeSetterInvocation` | `Age` |
+| Indexer getter | `IMyServiceImposter.IndexerGetterInvocation` | `Indexer (getter)` |
+| Indexer setter | `IMyServiceImposter.IndexerSetterInvocation` | `Indexer (setter)` |
+| Event | `EventSubscriptionInvocation<THandler>` | the event's name |
+
+!!! example "Name a record type"
+    ```csharp {data-gh-link="https://github.com/themidnightgospel/Imposter/blob/master/tests/Imposter.Tests/Docs/InvocationHistory/MemberInvocationHistoryTests.cs#L16"}
+    var imposter = new IHistoryExampleImposter();
+    imposter.Instance().Hello("Ann", 1);
+
+    IReadOnlyList<IHistoryExampleImposter.HelloInvocation> calls =
+        imposter.Hello(Arg<string>.Any(), Arg<int>.Any()).Invocations;
+    ```
+
+Overloads get numbered record types, such as `Count_1Invocation` for the second `Count`. Both have `Count` as their `Member`.
 
 ## Performance costs
 
