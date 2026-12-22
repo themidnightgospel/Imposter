@@ -52,6 +52,7 @@ public class MissingImposterException : Exception
     /// <param name="actualInvocation">The member and actual argument description.</param>
     /// <param name="configuredSetups">The configured setup descriptions.</param>
     /// <param name="methodDisplayName">The full member signature retained by MethodName, when available.</param>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
     public MissingImposterException(
         string methodName,
         string actualInvocation,

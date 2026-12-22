@@ -51,7 +51,12 @@ public class InvocationSnapshotTests
         history.Add(earlier, 1, null);
         history.Add(later, 2, null);
 
-        var snapshot = EventSubscriptionInvocation<Action>.Snapshot(history, "Changed", true);
+        var snapshot = EventSubscriptionInvocation<Action>.Snapshot(
+            history,
+            "Changed",
+            isSubscription: true,
+            orderBySequence: true
+        );
 
         snapshot.Select(invocation => invocation.Sequence).ShouldBe(new long[] { 1, 2 });
         snapshot.Select(invocation => invocation.Handler).ShouldBe(new[] { earlier, later });
